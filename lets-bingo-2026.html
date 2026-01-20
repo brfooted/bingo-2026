@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Let’s Bingo 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f5f5f5;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+}
+h1 {
+  margin-bottom: 0.5rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  max-width: 600px;
+  margin: 1rem auto;
+}
+.cell {
+  background: white;
+  border: 2px solid #333;
+  min-height: 90px;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  text-align: center;
+}
+.cell.completed {
+  background: #cfe8cf;
+  text-decoration: line-through;
+}
+.cell input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.cell input:focus {
+  outline: none;
+}
+.controls {
+  margin-top: 1rem;
+}
+button {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+}
+@media print {
+  body {
+    background: white;
+  }
+  button {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<h1>Let’s Bingo 2026</h1>
+
+<div class="grid" id="grid"></div>
+
+<div class="controls">
+  <button onclick="resetBoard()">Reset Board</button>
+</div>
+
+<script>
+const grid = document.getElementById("grid");
+const size = 5;
+let cells = JSON.parse(localStorage.getItem("bingo2026")) || [];
+
+function save() {
+  localStorage.setItem("bingo2026", JSON.stringify(cells));
+}
+
+function createBoard() {
+  grid.innerHTML = "";
+  if (cells.length === 0) {
+    for (let i = 0; i < size * size; i++) {
+      cells.push({ text: "", completed: false });
+    }
+    cells[12].text = "FREE";
+    cells[12].completed = true;
+    save();
+  }
+
+  cells.forEach((cell, index) => {
+    const div = document.createElement("div");
+    div.className = "cell" + (cell.completed ? " completed" : "");
+    const input = document.createElement("input");
+    input.value = cell.text;
+    input.oninput = e => {
+      cells[index].text = e.target.value;
+      save();
+    };
+    div.onclick = () => {
+      if (index === 12) return;
+      cell.completed = !cell.completed;
+      div.classList.toggle("completed");
+      save();
+      checkBingo();
+    };
+    div.appendChild(input);
+    grid.appendChild(div);
+  });
+}
+
+function checkBingo() {
+  const lines = [];
+
+  for (let i = 0; i < size; i++) {
+    lines.push([...Array(size).keys()].map(j => i * size + j));
+    lines.push([...Array(size).keys()].map(j => j * size + i));
+  }
+  lines.push([...Array(size).keys()].map(i => i * size + i));
+  lines.push([...Array(size).keys()].map(i => i * size + (size - 1 - i)));
+
+  for (const line of lines) {
+    if (line.every(i => cells[i].completed)) {
+      alert("BINGO! 🎉");
+      return;
+    }
+  }
+}
+
+function resetBoard() {
+  if (!confirm("Reset the entire board?")) return;
+  localStorage.removeItem("bingo2026");
+  cells = [];
+  createBoard();
+}
+
+createBoard();
+</script>
+
+</body>
+</html>
